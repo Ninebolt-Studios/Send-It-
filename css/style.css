@@ -125,7 +125,7 @@ html, body { background: #0e1a30; }
 #trick span { display: block; font: 900 clamp(20px, 3vw, 30px) "Arial Black", system-ui; color: var(--sun); text-shadow: 0 3px 14px rgba(0,0,0,.6); margin-top: 4px; }
 #trick small { display: block; font: 800 13px system-ui; letter-spacing: .18em; margin-top: 4px; color: #fff; text-shadow: 0 2px 8px #000; }
 #trick.perfect b { color: #fff; } #trick.perfect small { color: #6aff7a; } #trick.bail b { color: var(--coral); }
-#live { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); font-size: clamp(22px, 3.4vw, 38px); color: #fff; text-shadow: 0 3px 16px rgba(0,0,0,.7); z-index: 2; white-space: nowrap; font-style: italic; }
+#live { position: absolute; left: 50%; top: 74%; transform: translateX(-50%); font-size: clamp(22px, 3.4vw, 38px); color: #fff; text-shadow: 0 3px 16px rgba(0,0,0,.7); z-index: 2; white-space: nowrap; font-style: italic; }
 #msg { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); font-size: clamp(40px, 8vw, 96px); text-shadow: 0 6px 30px rgba(0,0,0,.6); white-space: nowrap; text-align: center; line-height: 1.05; z-index: 2; font-style: italic; }
 #msg small { display: block; font: 800 15px system-ui; letter-spacing: .16em; margin-top: 8px; color: var(--ink); font-style: normal; }
 #toast { top: auto; bottom: calc(118px + env(safe-area-inset-bottom)); font-size: 20px; }

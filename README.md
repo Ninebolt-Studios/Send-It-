@@ -58,4 +58,5 @@ Every trick is named the way you rode it, like *Switch Double Cork 10 Mute*.
 ## Updates
 | Version | What's new |
 |---|---|
+| **v2** | **Big visual upgrade + bug fixes.** Kickers are now real shaped jumps with side walls (ride over them or around them), new jointed riders that bend their knees and elbows and do proper grabs, bright snow with corduroy grooming, blue skies with clouds, starry night sky, orange safety netting, banners, a start hut and a cheering crowd at the finish. Bots now drop in ahead of you one by one instead of piling onto the same jump. Fixed: an invisible wall beside kickers that could launch you into the sky, the camera dipping into the snow, and the menu camera |
 | **v1** | First release: freestyle skiing with Slopestyle Jam, Big Air, Game of SEND, Free Ride and online jams, 3 mountains, bot riders, corks, flips, grabs, rails, trick replays, tutorial, locker, daily rewards, achievements, accounts, app |
