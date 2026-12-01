@@ -1,2 +1,61 @@
-# Send-It-
-A ski game by ninebolt studios
+<p align="center"><img src="si-round.png" alt="Send It" width="140"></p>
+<h1 align="center">⛷️ Send It</h1>
+<p align="center">Freestyle skiing by <b>Ninebolt Studios</b>. Huck corks, flips and grabs off huge kickers, slide rails, and beat bots or your friends in live jams. Free in your browser on iPhone, iPad, Android and PC.</p>
+
+<p align="center"><b><a href="https://ninebolt-studios.github.io/Send-It-/">▶ PLAY NOW</a></b></p>
+
+- 📲 **App (iPhone/iPad):** https://ninebolt-studios.github.io/Send-It-/SendIt.mobileconfig
+- 🌐 **Ninebolt Studios:** https://ninebolt-studios.github.io/Ninebolt-Studios-Website/
+
+## Events
+| | |
+|---|---|
+| 🏔️ **Slopestyle Jam** | You and 5 bot riders drop into the same course at the same time: rails, boxes and 4 kickers. Highest score wins |
+| 🚀 **Big Air** | 3 hits on a monster jump (over 3 seconds of air). Your best 2 hits count |
+| ✋ **Game of SEND** | Like S.K.A.T.E. on skis: the setter lands a trick, the other rider has to match it or take a letter. Spell SEND and you lose |
+| 🌲 **Free Ride** | A long random course with no rules |
+| 🌐 **Online jams** | Up to 8 riders (plus bots if you want) on the same course, live. Share a 4-letter code |
+
+**3 mountains:** Bluebird Bowl (sunny, friendly jumps), Summit Line (big kickers, long rails, sunset) and Night Lights (floodlit park under the stars).
+
+## Tricks
+| | |
+|---|---|
+| ⤴ **Pop** | Hold JUMP to crouch, let go to pop. Pop right at the lip for a ⚡ perfect pop (faster spins) |
+| 🔄 **Spins + flips** | In the air: left/right spins, back = backflip, forward = frontflip |
+| 🌀 **Corks** | Spin and hold back at the same time to go off-axis. More spin = more corks: Cork 5, Cork 7, Double Cork 10, Triple Cork 14… Forward + spin = Bio |
+| ✊ **Grabs** | Mute, Safety, Japan and Tail. Hold for longer to score more, and let go before you land |
+| 🛤️ **Rails + boxes** | Pop onto them and slide. Land sideways for a slide. Spin onto a rail for a bonus |
+| 🎯 **Trick assist** | Let go of the stick and you finish the rotation you're in (great on touch screens; turn it off in Settings for full control) |
+
+Every trick is named the way you rode it, like *Switch Double Cork 10 Mute*.
+
+## Scoring
+- Rotation is worth more the further you go (a 720 pays about 3.4× a 360)
+- Grabs: up to +30% (+10% for two different grabs), switch takeoffs +20%, upside-down +15% per inversion, plus airtime and height
+- Landing: 💯 perfect (+25% and +600), clean, or sketchy (−40%). Land crooked or flat and you bail
+- **Lines:** tricks back to back build a multiplier up to ×2
+- Repeating a trick pays less (70%, 45%, 30%), so mix it up
+
+**Controls:** A/D steer + spin · W tuck / frontflip · S brake / backflip · Space jump · Shift cork · J mute · K safety · L japan · I tail · R restart · Touch: joystick (diagonal down = cork) + JUMP, MUTE, JAPAN and CORK buttons · Controller: left stick, Ⓐ jump, RB cork, Ⓧ Ⓨ Ⓑ LB grabs
+
+## Features
+- 🤖 Bot riders with 3 skill levels (Chill, Pro, Legend) who ride the course with you and do real tricks
+- 🎬 Slow-motion replay of your best trick after every run
+- 🎓 2-minute tutorial (◎ 250 the first time)
+- 🎨 Locker: 10 jacket colours, 6 skis (Inferno, Zebra, Glacier, Gold, Neon…) and 5 helmets
+- 🎁 Daily rewards + 🏆 14 achievements (yes, there's one for a Cork 7)
+- ☁️ Accounts: same login as every Ninebolt game, with a leaderboard on the Ninebolt website
+- ⚙️ Settings (trick assist, camera distance, touch button size, graphics), 🎁 gift codes, 📲 installs as an app, ✨ updates itself
+
+## 🗂️ How the code is organised
+- `index.html`: the page layout (menus, HUD, buttons)
+- `js/game.js`: the whole game in JavaScript (three.js 3D engine). Jumps are built from real ballistics, so the landing always matches the takeoff
+- `css/style.css`: all the styling
+- `sw.js`: offline support
+- `tools/release.py`: Python release helper (checks the code, bumps version stamps, triggers the auto-updater)
+
+## Updates
+| Version | What's new |
+|---|---|
+| **v1** | First release: freestyle skiing with Slopestyle Jam, Big Air, Game of SEND, Free Ride and online jams, 3 mountains, bot riders, corks, flips, grabs, rails, trick replays, tutorial, locker, daily rewards, achievements, accounts, app |
