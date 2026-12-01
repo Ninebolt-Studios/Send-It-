@@ -842,7 +842,7 @@ $('admReset').onclick = () => { if (!isAdmin() || !confirm('Reset coins, gear an
 $('admLeave').onclick = () => { delete SAVE.admin; save(); renderAdmin(); $('codeMsg').textContent = 'Left admin.'; };
 
 /* ---------- account (same Firebase accounts as every Ninebolt game; progress lives in the 'si' field) ---------- */
-const FB_CFG = { apiKey: 'AIzaSyAptGcd7k_mjVwkZPdnMLgR-4KPABtBOPU', authDomain: 'dustline-8da4d.firebaseapp.com', projectId: 'dustline-8da4d', storageBucket: 'dustline-8da4d.firebasestorage.app', messagingSenderId: '288596046437', appId: '1:288596046437:web:0b1c1d2e3f4a5b6c7d8e9f' };
+const FB_CFG = { apiKey: 'AIzaSyAptGcd7k_mjVwkZPdnMLgR-4KPABtBOPU', authDomain: 'dustline-8da4d.firebaseapp.com', projectId: 'dustline-8da4d', storageBucket: 'dustline-8da4d.firebasestorage.app', messagingSenderId: '288529644668', appId: '1:288529644668:web:edb5d96554bc6d647eddf9' };
 const CLOUD = { ready: null, auth: null, db: null, user: null, busy: false, timer: 0, last: '', seen: false };
 const acMsg = t => { $('acMsg').textContent = t || ''; };
 function cloudInit() {
