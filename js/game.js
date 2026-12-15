@@ -174,8 +174,9 @@ function buildWorld(parkId, course) {
   tc.castShadow = gfxHi(); world.add(tc, tt, ts);
   // big mountains all around
   const peakG = new THREE.ConeGeometry(1, 1, 7), peakM = mat(P.night ? 0x2a3252 : 0xe6edf8, { roughness: 1, flatShading: true }), rockM = mat(P.night ? 0x1a1e30 : 0x8a94a8, { roughness: 1, flatShading: true });
-  for (let i = 0; i < 34; i++) { const sd = i % 2 ? 1 : -1, s = (i / 34) * (C.len + 700) - 300, h = 150 + R() * 230, pk = new THREE.Mesh(peakG, i % 3 ? peakM : rockM); pk.scale.set(h * (0.8 + R() * 0.5), h, h * (0.8 + R() * 0.5)); pk.rotation.y = R() * 6; pk.position.set(sd * (230 + R() * 260), Hbs(clamp(s, 0, C.len)) - 50 + h / 2, -s); world.add(pk); }
-  for (let i = 0; i < 6; i++) { const h = 260 + R() * 200, pk = new THREE.Mesh(peakG, peakM); pk.scale.set(h, h, h); pk.position.set((i - 2.5) * 260, Hs(C.len) - 120 + h / 2, -(C.len + 520 + R() * 200)); world.add(pk); }
+  for (let i = 0; i < 34; i++) { const sd = i % 2 ? 1 : -1, s = (i / 34) * (C.len + 700) - 300, h = 150 + R() * 230, pk = new THREE.Mesh(peakG, i % 3 ? peakM : rockM); const rad = h * (0.8 + R() * 0.5); pk.scale.set(rad, h, rad); pk.rotation.y = R() * 6; pk.position.set(sd * Math.max(230 + R() * 260, rad + 70), // keep every mountain's base well clear of the course
+    Hbs(clamp(s, 0, C.len)) - 50 + h / 2, -s); world.add(pk); }
+  for (let i = 0; i < 6; i++) { const h = 260 + R() * 200, pk = new THREE.Mesh(peakG, peakM); pk.scale.set(h, h, h); pk.position.set((i - 2.5) * 260, Hs(C.len) - 120 + h / 2, -(C.len + 220 + h + R() * 200)); world.add(pk); }
   // kickers: blue lip dye, red landing line, corner sticks and banners
   for (const J of C.jumps) {
     const lipLine = new THREE.Mesh(new THREE.PlaneGeometry(J.w, 0.32), new THREE.MeshBasicMaterial({ color: 0x1f6fff })); lipLine.rotation.x = -Math.PI / 2 + Math.atan(J.ang); lipLine.position.set(0, J.ly + 0.03, -J.lip + 0.25); world.add(lipLine);
