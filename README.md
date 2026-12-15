@@ -58,6 +58,7 @@ Every trick is named the way you rode it, like *Switch Double Cork 10 Mute*.
 ## Updates
 | Version | What's new |
 |---|---|
+| **v4** | **☕ Support button:** a new link in the menu opens the Donate tab on the Ninebolt website. Donating is optional and never unlocks anything: the game stays 100% free |
 | **v3** | **Fixed: riding into mountains.** Some of the giant background mountains were so wide their slopes cut right through the course, so you could ski straight into a mountain face. Every mountain now stays well clear of every course on every mountain and event |
 | **v2** | **Big visual upgrade + bug fixes.** Kickers are now real shaped jumps with side walls (ride over them or around them), new jointed riders that bend their knees and elbows and do proper grabs, bright snow with corduroy grooming, blue skies with clouds, starry night sky, orange safety netting, banners, a start hut and a cheering crowd at the finish. Bots now drop in ahead of you one by one instead of piling onto the same jump. Fixed: an invisible wall beside kickers that could launch you into the sky, the camera dipping into the snow, and the menu camera |
 | **v1** | First release: freestyle skiing with Slopestyle Jam, Big Air, Game of SEND, Free Ride and online jams, 3 mountains, bot riders, corks, flips, grabs, rails, trick replays, tutorial, locker, daily rewards, achievements, accounts, app |
