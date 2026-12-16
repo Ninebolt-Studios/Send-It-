@@ -17,12 +17,18 @@ SAVE.set = Object.assign({ vol: 1, assist: true, tsize: 1, gfx: 'high', cam: 1 }
 const save = () => { try { localStorage.setItem('sendit', JSON.stringify(SAVE)); } catch (e) {} try { cloudSoon(); } catch (e) {} };
 
 /* ---------- content ---------- */
-const COLORS = [0xff4d4d, 0xffb020, 0x2ad4c8, 0x3a7bff, 0x9b5cff, 0x5fd35f, 0xff6fb5, 0xf2f2f2, 0x22252e, 0xff7a1a];
+const COLORS = [0xff4d4d, 0xffb020, 0x2ad4c8, 0x3a7bff, 0x9b5cff, 0x5fd35f, 0xff6fb5, 0xf2f2f2, 0x22252e, 0xff7a1a, 0x00c2a8, 0xc81e5a, 0x7a5cff, 0xb8f03c, 0x6b4a2e, 0x8fd3ff];
 const SKIS = {
   stock: { n: 'Stock', c: 0xf4f4f4, b: 0x3a7bff, p: 0 }, fire: { n: 'Inferno', c: 0xff5a1f, b: 0xffd23f, p: 400 }, zebra: { n: 'Zebra', c: 0xffffff, b: 0x111111, p: 700 },
   ice: { n: 'Glacier', c: 0x9fe8ff, b: 0x2a6aff, glow: true, p: 1200 }, gold: { n: 'Gold', c: 0xffc93c, b: 0x8a5a00, metal: true, p: 2500 }, neon: { n: 'Neon', c: 0xff3ad0, b: 0x2ee6c8, glow: true, p: 3500 },
+  camo: { n: 'Camo', c: 0x5d6b3a, b: 0x2e3320, p: 600 }, sunset: { n: 'Sunset', c: 0xff7a3a, b: 0x7a2aff, p: 900 }, carbon: { n: 'Carbon', c: 0x1c1e24, b: 0xff3a3a, metal: true, p: 1600 },
+  candy: { n: 'Candy', c: 0xff8fd0, b: 0xffffff, p: 1000 }, galaxy: { n: 'Galaxy', c: 0x6a3aff, b: 0x14102a, glow: true, p: 4500 },
+  // playtime rewards: free once you've played this long (seconds)
+  frost: { n: 'Frostbite', c: 0xdff4ff, b: 0x7cc8ff, play: 1800 }, aurora: { n: 'Aurora', c: 0x3affb0, b: 0x7a3aff, glow: true, play: 10800 }, legend: { n: 'Legend', c: 0xffd23f, b: 0xff3a3a, glow: true, metal: true, play: 36000 },
 };
-const HELMS = { basic: { n: 'Classic', i: '⛑️', p: 0 }, beanie: { n: 'Pom beanie', i: '🧶', p: 300 }, chrome: { n: 'Chrome', i: '🪩', p: 900 }, horns: { n: 'Viking', i: '🐂', p: 1500 }, gold: { n: 'Gold', i: '👑', p: 2500 } };
+const HELMS = { basic: { n: 'Classic', i: '⛑️', p: 0 }, beanie: { n: 'Pom beanie', i: '🧶', p: 300 }, chrome: { n: 'Chrome', i: '🪩', p: 900 }, horns: { n: 'Viking', i: '🐂', p: 1500 }, gold: { n: 'Gold', i: '👑', p: 2500 },
+  bunny: { n: 'Bunny', i: '🐰', p: 500 }, pirate: { n: 'Pirate', i: '🏴‍☠️', p: 800 }, astro: { n: 'Astronaut', i: '🧑‍🚀', p: 1800 }, party: { n: 'Party', i: '🥳', p: 400 },
+  halo: { n: 'Halo', i: '😇', play: 3600 }, flame: { n: 'Inferno Crown', i: '🔥', play: 21600 }, champ: { n: 'Champion', i: '🏆', play: 90000 } };
 const MODES = {
   jam: { n: 'Slopestyle Jam', d: 'You + 5 bots, one run' }, air: { n: 'Big Air', d: '3 hits on a monster jump' },
   send: { n: 'Game of SEND', d: 'Match the bot trick for trick' }, free: { n: 'Free Ride', d: 'Long run, no rules' },
@@ -32,7 +38,7 @@ const PARKS = {
   summit: { n: 'Summit Line', d: 'Big kickers, long rails', layout: 'pro', skyTop: 0x23256a, skyMid: 0x7a5a9a, skyHor: 0xffbe8a, fog: 0xf0d2c0, sun: 2.4, sunCol: 0xffcf9a, hemi: 0.8, hemiSky: 0xffe2cc, hemiGnd: 0x6a6aa0, exp: 0.9, cloud: 0xffd8c0 },
   night: { n: 'Night Lights', d: 'Floodlit park under the stars', layout: 'mixed', skyTop: 0x02040e, skyMid: 0x0a1230, skyHor: 0x1c2a58, fog: 0x0e1630, sun: 0.5, sunCol: 0xa8c0ff, hemi: 0.55, hemiSky: 0x8090c0, hemiGnd: 0x202840, exp: 1.15, night: true },
 };
-const DIFFS = { easy: { n: 'Chill', d: 'Small tricks', skill: 0.35 }, normal: { n: 'Pro', d: 'Corks and flips', skill: 0.65 }, hard: { n: 'Legend', d: 'Doubles and triples', skill: 0.93 } };
+const DIFFS = { easy: { n: 'Chill', d: 'Spins and corks', skill: 0.55 }, normal: { n: 'Pro', d: 'Big corks and flips', skill: 0.82 }, hard: { n: 'Legend', d: 'Doubles, triples, no mercy', skill: 0.98 } };
 const RIVALS = ['Kai', 'Juno', 'Remy', 'Sasha', 'Theo', 'Nova', 'Ezra', 'Lumi', 'Odin', 'Pip', 'Rex', 'Skye', 'Tess', 'Wren'];
 const GRABS = ['', 'Mute', 'Safety', 'Japan', 'Tail'];
 
@@ -241,12 +247,19 @@ function makeRider(o) {
   const stripe = mesh(geo('stripe', () => new THREE.CylinderGeometry(0.178, 0.19, 0.07, 12)), mat(0xffffff, { roughness: 0.5 }), 0, 0.2, 0, torso); stripe.scale.z = 0.74;
   mesh(geo('collar', () => new THREE.CylinderGeometry(0.09, 0.12, 0.08, 10)), jacket, 0, 0.64, 0, torso);
   const head = new THREE.Group(); head.position.y = 0.76; torso.add(head);
-  const hm = o.helm || 'basic', helmM = hm === 'chrome' ? mat(0xd8dde6, { metalness: 1, roughness: 0.15 }) : hm === 'gold' ? mat(0xffc93c, { metalness: 0.9, roughness: 0.25 }) : hm === 'beanie' ? mat(o.color, { roughness: 0.95 }) : mat(0xf4f4f4, { roughness: 0.3 });
+  const hm = o.helm || 'basic', helmM = hm === 'chrome' ? mat(0xd8dde6, { metalness: 1, roughness: 0.15 }) : hm === 'gold' || hm === 'champ' ? mat(0xffc93c, { metalness: 0.9, roughness: 0.25 }) : hm === 'astro' ? mat(0xfafafa, { roughness: 0.25 }) : hm === 'pirate' ? mat(0x1a1a1f, { roughness: 0.8 }) : hm === 'flame' ? mat(0x2a0e06, { roughness: 0.5 }) : hm === 'beanie' ? mat(o.color, { roughness: 0.95 }) : mat(0xf4f4f4, { roughness: 0.3 });
   mesh(geo('face', () => new THREE.SphereGeometry(0.1, 10, 8)), skin, 0, -0.03, -0.03, head);
   const hel = mesh(geo('helm', () => new THREE.SphereGeometry(0.135, 16, 12, 0, TAU, 0, Math.PI * 0.62)), helmM, 0, 0.02, 0.01, head); hel.scale.set(1, 1.05, 1.12);
   const gog = mesh(geo('gog', () => new THREE.CylinderGeometry(0.128, 0.128, 0.075, 16, 1, true, -1.2, 2.4)), new THREE.MeshStandardMaterial({ color: 0xffa030, metalness: 0.95, roughness: 0.08, emissive: 0x3a1600, side: THREE.DoubleSide }), 0, 0.0, 0.0, head); gog.rotation.y = Math.PI; gog.scale.z = 1.12;
   mesh(geo('strap', () => new THREE.TorusGeometry(0.133, 0.012, 6, 20)), mat(0x15171c), 0, 0.0, 0.01, head).rotation.x = Math.PI / 2;
   if (hm === 'beanie') mesh(geo('pom', () => new THREE.SphereGeometry(0.06, 8, 6)), mat(0xffffff), 0, 0.16, 0.02, head);
+  if (hm === 'bunny') for (const sd of [-1, 1]) { const e = mesh(geo('ear', () => new THREE.CylinderGeometry(0.025, 0.035, 0.22, 8)), mat(0xffffff), sd * 0.06, 0.24, 0.02, head); e.rotation.z = -sd * 0.18; mesh(geo('eari', () => new THREE.BoxGeometry(0.02, 0.15, 0.01)), mat(0xff9ac8), sd * 0.06, 0.25, -0.01, head).rotation.z = -sd * 0.18; }
+  if (hm === 'pirate') { mesh(geo('pbrim', () => new THREE.CylinderGeometry(0.2, 0.2, 0.02, 16)), mat(0x1a1a1f), 0, 0.12, 0, head).scale.z = 0.6; mesh(geo('pskull', () => new THREE.SphereGeometry(0.03, 8, 6)), mat(0xffffff), 0, 0.12, -0.13, head); }
+  if (hm === 'astro') { mesh(geo('visor', () => new THREE.SphereGeometry(0.11, 14, 10, -1.2, 2.4, 0.9, 1.1)), new THREE.MeshStandardMaterial({ color: 0xffc93c, metalness: 1, roughness: 0.05 }), 0, 0.0, 0.0, head).rotation.y = Math.PI; mesh(geo('ant', () => new THREE.CylinderGeometry(0.006, 0.006, 0.14, 4)), mat(0xcccccc), 0.09, 0.2, 0.04, head); }
+  if (hm === 'party') { mesh(geo('pcone', () => new THREE.ConeGeometry(0.08, 0.22, 12)), mat(0xff4d9a), 0, 0.24, 0.01, head); mesh(geo('ppom', () => new THREE.SphereGeometry(0.03, 8, 6)), mat(0xffd23f), 0, 0.36, 0.01, head); }
+  if (hm === 'halo') mesh(geo('halo', () => new THREE.TorusGeometry(0.12, 0.015, 8, 24)), new THREE.MeshBasicMaterial({ color: 0xfff2a0 }), 0, 0.26, 0.01, head).rotation.x = Math.PI / 2;
+  if (hm === 'flame') for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; const f = mesh(geo('flame', () => new THREE.ConeGeometry(0.04, 0.16, 6)), new THREE.MeshBasicMaterial({ color: k % 2 ? 0xffd23f : 0xff5a1f }), Math.cos(a) * 0.09, 0.2, Math.sin(a) * 0.09, head); f.rotation.z = Math.cos(a) * 0.3; }
+  if (hm === 'champ') { const l = mesh(geo('laurel', () => new THREE.TorusGeometry(0.14, 0.02, 6, 20, Math.PI * 1.6)), mat(0x3a9a4a), 0, 0.08, 0.01, head); l.rotation.x = Math.PI / 2; l.rotation.z = Math.PI * 0.7; }
   if (hm === 'horns') for (const sd of [-1, 1]) { const h = mesh(geo('horn', () => new THREE.ConeGeometry(0.035, 0.2, 6)), mat(0xf4ecd8), sd * 0.14, 0.1, 0, head); h.rotation.z = -sd * 0.9; }
   // arms: shoulder -> elbow -> glove + pole
   const arms = [-1, 1].map(sd => { const sh = new THREE.Group(); sh.position.set(sd * 0.215, 0.56, 0); torso.add(sh); const up = limb(0.29, 0.065, 0.055, jacket); sh.add(up); const el = new THREE.Group(); el.position.y = -0.29; up.add(el);
@@ -432,9 +445,9 @@ function botPlan(r, J, skill, force) {
     plans.push({ D, fl: ty === 'spin' ? 0 : fl, ty, diff: D / 360 + fl * 0.8 });
   }
   if (force) return force;
-  plans.sort((a, b) => a.diff - b.diff); const top = plans.length - 1, i = clamp(Math.round(top * (skill * 0.85 + Math.random() * 0.3 - 0.1)), 0, top);
+  plans.sort((a, b) => a.diff - b.diff); const top = plans.length - 1, i = clamp(Math.round(top * (skill * 0.95 + Math.random() * 0.2 - 0.06)), 0, top);
   const p = Object.assign({}, plans[i] || { D: 0, fl: 0, ty: 'spin' }); p.dir = Math.random() < 0.5 ? 1 : -1; p.grab = 1 + (Math.random() * 4 | 0); p.flipDir = Math.random() < 0.8 ? 1 : -1;
-  if (Math.random() > 0.55 + skill * 0.42) p.D += Math.random() < 0.5 ? -180 : 180; // sometimes they over/under-rotate and slam
+  if (Math.random() > 0.62 + skill * 0.37) p.D += Math.random() < 0.5 ? -180 : 180; // sometimes they over/under-rotate and slam
   p.D = Math.max(0, p.D); return p;
 }
 function botThink(r, dt) {
@@ -530,7 +543,7 @@ function endRun() {
 }
 function awardRun(res) {
   const me = GM.riders[GM.me], my = res.find(x => x.me), place = res.indexOf(my) + 1, solo = res.length < 2, sc = my.score;
-  let coins = Math.round(sc / 260) + (solo ? 0 : place === 1 ? 150 : place <= 3 ? 60 : 20); coins = Math.min(coins, 900);
+  let coins = Math.round(sc / 600) + (solo ? 0 : place === 1 ? 70 : place <= 3 ? 30 : 10); coins = Math.min(coins, 350); // tuned down: coins were too easy
   SAVE.coins += coins; SAVE.runs++; if (!solo && place === 1) SAVE.wins++; if (sc > SAVE.best) SAVE.best = Math.round(sc);
   for (const t of me.tricks) if (!t.rail && t.d && t.pts > SAVE.big) { SAVE.big = t.pts; SAVE.bigName = t.name; }
   META.bump('runs'); if (!solo && place === 1) META.bump('jamWins'); if (NET.role !== 'off') META.bump('online'); META.check();
@@ -564,7 +577,7 @@ function sendResolve(r) {
   GM.phase = 'count'; GM.count = 2.2; GM.lastC = 0; camSnap = true; $('trick').className = ''; trickT = 0; sendMsg();
 }
 function planFrom(t, skill) { const d = t.d, ty = d.offs ? 'cork' : d.flips ? 'flip' : 'spin', p = { D: d.D, fl: Math.abs(d.offs || d.flips), ty, dir: d.dir || 1, flipDir: (d.offs || d.flips) < 0 ? -1 : 1, grab: 0 }; if (Math.random() > 0.5 + skill * 0.42) p.D += 180; return p; }
-function endSend() { GM.ended = true; const S = GM.send, won = S.letters[1] >= 4; if (won) { SAVE.wins++; META.bump('sendWins'); } SAVE.coins += won ? 300 : 60; GM.coins = won ? 300 : 60; SAVE.runs++; META.check(); save();
+function endSend() { GM.ended = true; const S = GM.send, won = S.letters[1] >= 4; if (won) { SAVE.wins++; META.bump('sendWins'); } SAVE.coins += won ? 140 : 25; GM.coins = won ? 140 : 25; SAVE.runs++; META.check(); save();
   const res = [{ id: 0, name: GM.riders[0].name, color: GM.riders[0].color, score: 4 - S.letters[0], me: true }, { id: 1, name: GM.riders[1].name, color: GM.riders[1].color, score: 4 - S.letters[1] }].sort((a, b) => b.score - a.score);
   GM.place = won ? 1 : 2; state = 'results'; exitLock(); $('resTitle').textContent = won ? '🏆 You won the Game of SEND!' : GM.riders[1].name + ' wins: you got SEND';
   const l = $('resList'); l.textContent = ''; res.forEach((x, i) => { const d = document.createElement('div'); d.className = x.me ? 'me' : ''; d.innerHTML = '<b></b><i></i><span></span><span></span><span></span>'; d.children[0].textContent = (i + 1) + '.'; d.children[1].style.background = hex(x.color); d.children[2].textContent = x.name; d.children[3].textContent = 'SEND'.slice(0, 4 - x.score) || 'clean'; l.appendChild(d); });
@@ -824,6 +837,7 @@ function chips(box, opts, cur, on) { box.textContent = ''; for (const [v, n] of 
 function hideAllOv() { for (const id of ['resOv', 'pauseOv', 'lobbyOv', 'howOv']) $(id).classList.add('hide'); }
 function quitToMenu() { setTimeout(() => { try { window.__nbUpd && window.__nbUpd(); } catch (e) {} }, 1200); if (NET.role !== 'off') netLeave(); hideAllOv(); clearRiders(); GM = null; RP = null; state = 'menu'; $('hud').classList.add('hide'); $('touch').classList.add('hide'); $('menu').classList.remove('hide'); $('tutBox').classList.add('hide'); document.body.classList.remove('tut'); $('hint').textContent = ''; menuScene(); renderMenu(); }
 function renderMenu() {
+  try { checkPlaytime(); } catch (e) {}
   if (window.__META) window.__META.renderDaily();
   $('mCoins').textContent = '◎ ' + SAVE.coins.toLocaleString(); $('stBest').textContent = fmt(SAVE.best); $('stWins').textContent = SAVE.wins; $('stBig').textContent = SAVE.bigName ? SAVE.bigName.replace(/ (Mute|Safety|Japan|Tail).*$/, '') : '-';
   $('howCard').classList.toggle('hide', !!SAVE.tutDone);
@@ -834,13 +848,20 @@ function renderMenu() {
   const cl = $('colList'); cl.textContent = ''; COLORS.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw' + (SAVE.color === i ? ' on' : ''); b.style.background = hex(c); b.setAttribute('aria-label', 'Jacket colour ' + (i + 1)); b.onclick = () => { SAVE.color = i; save(); renderMenu(); menuScene(); }; cl.appendChild(b); });
   const shop = (box, list, owned, cur, set) => { box.textContent = ''; for (const [k, d] of Object.entries(list)) { const own = SAVE[owned].includes(k), b = document.createElement('button'); b.type = 'button'; b.className = 'hat' + (SAVE[cur] === k ? ' on' : ''); b.innerHTML = '<i></i><span></span><small></small>';
     if (d.i) b.children[0].textContent = d.i; else { b.children[0].className = 'skichip'; b.children[0].style.background = 'linear-gradient(90deg,' + hex(d.c) + ' 0 70%,' + hex(d.b) + ' 70%)'; if (d.glow) b.children[0].style.boxShadow = '0 0 12px ' + hex(d.c); }
-    b.children[1].textContent = d.n; b.children[2].textContent = own ? (SAVE[cur] === k ? 'Using' : 'Owned') : '◎ ' + d.p.toLocaleString();
-    b.onclick = () => { if (!own) { if (SAVE.coins < d.p) { b.children[2].textContent = 'Need ◎ ' + (d.p - SAVE.coins).toLocaleString(); return; } SAVE.coins -= d.p; SAVE[owned].push(k); tone(880, 0.15, 'triangle', 0.1); setTimeout(() => META.check(), 50); } SAVE[cur] = k; save(); renderMenu(); menuScene(); }; box.appendChild(b); } };
+    b.children[1].textContent = d.n; b.children[2].textContent = own ? (SAVE[cur] === k ? 'Using' : 'Owned') : d.play ? '⏱ ' + playLeft(d.play) : '◎ ' + d.p.toLocaleString();
+    if (d.play) b.classList.add('playitem');
+    b.onclick = () => { if (!own && d.play) { b.children[2].textContent = '⏱ Play ' + fmtT(d.play) + ' to unlock'; return; } if (!own) { if (SAVE.coins < d.p) { b.children[2].textContent = 'Need ◎ ' + (d.p - SAVE.coins).toLocaleString(); return; } SAVE.coins -= d.p; SAVE[owned].push(k); tone(880, 0.15, 'triangle', 0.1); setTimeout(() => META.check(), 50); } SAVE[cur] = k; save(); renderMenu(); menuScene(); }; box.appendChild(b); } };
   shop($('skiList'), SKIS, 'skis', 'ski'); shop($('helmList'), HELMS, 'helms', 'helm');
+  $('playTime').textContent = '⏱ Time riding: ' + fmtT(SAVE.playT || 0) + ' · dashed items unlock free the longer you play';
   if (document.activeElement !== $('nameIn')) $('nameIn').value = SAVE.name || '';
 }
 $('nameIn').addEventListener('input', () => { SAVE.name = $('nameIn').value.replace(/[<>]/g, '').slice(0, 14); save(); });
 for (const id of ['nameIn', 'codeJoin', 'codeIn', 'acEmail', 'acPass']) { $(id).addEventListener('keydown', e => e.stopPropagation()); $(id).addEventListener('keyup', e => e.stopPropagation()); }
+// ---------- playtime rewards: time spent riding, saved to your account ----------
+function fmtT(sec) { sec = Math.max(0, sec | 0); const h = sec / 3600 | 0, m = (sec % 3600) / 60 | 0; return h ? h + 'h' + (m ? ' ' + m + 'm' : '') : Math.max(1, m) + 'm'; }
+function playLeft(need) { return fmtT(need - (SAVE.playT || 0)) + ' left'; }
+function checkPlaytime() { let got = null; for (const [list, owned] of [[SKIS, 'skis'], [HELMS, 'helms']]) for (const [k, d] of Object.entries(list)) if (d.play && (SAVE.playT || 0) >= d.play && !SAVE[owned].includes(k)) { SAVE[owned].push(k); got = d; } if (got) { save(); try { toast('⏱ Playtime reward unlocked: ' + got.n + '!'); } catch (e) {} } }
+setInterval(() => { if (state === 'play' && GM && !document.hidden) { SAVE.playT = (SAVE.playT || 0) + 5; checkPlaytime(); if (((SAVE.playT / 5) | 0) % 6 === 0) save(); } }, 5000);
 const playCfg = () => ({ mode: SAVE.mode, park: SAVE.park, diff: SAVE.diff });
 $('playBtn').onclick = () => { audio(); startRun(playCfg(), rosterOffline(SAVE.mode), 0); };
 $('tutGo').onclick = () => { audio(); startRun({ mode: 'tut', park: 'bluebird', diff: 'easy' }, rosterOffline('free'), 0); };
@@ -902,8 +923,8 @@ function cloudInit() {
   return CLOUD.ready;
 }
 function acUI() { const u = CLOUD.user; $('acPillTxt').textContent = u ? u.email + ' · saved' : 'Sign in to save your progress'; $('acPill').classList.toggle('on', !!u); $('acOut').classList.toggle('hide', !!u); $('acInBox').classList.toggle('hide', !u); if (u) $('acWho').textContent = 'Signed in as ' + u.email + '. Your progress saves automatically.'; }
-const PROG = ['coins', 'skis', 'helms', 'best', 'wins', 'runs', 'big', 'bigName', 'ach', 'stats'];
-function mergeSave(a, b) { const big = (+a.big || 0) >= (+b.big || 0) ? a : b; return { coins: Math.max(+a.coins || 0, +b.coins || 0), best: Math.max(+a.best || 0, +b.best || 0), wins: Math.max(+a.wins || 0, +b.wins || 0), runs: Math.max(+a.runs || 0, +b.runs || 0),
+const PROG = ['coins', 'skis', 'helms', 'best', 'wins', 'runs', 'big', 'bigName', 'ach', 'stats', 'playT'];
+function mergeSave(a, b) { const big = (+a.big || 0) >= (+b.big || 0) ? a : b; return { playT: Math.max(+a.playT || 0, +b.playT || 0), coins: Math.max(+a.coins || 0, +b.coins || 0), best: Math.max(+a.best || 0, +b.best || 0), wins: Math.max(+a.wins || 0, +b.wins || 0), runs: Math.max(+a.runs || 0, +b.runs || 0),
   big: +big.big || 0, bigName: big.bigName || '', skis: [...new Set(['stock', ...(a.skis || []), ...(b.skis || [])])].filter(k => SKIS[k]), helms: [...new Set(['basic', ...(a.helms || []), ...(b.helms || [])])].filter(k => HELMS[k]),
   ach: Object.assign({}, b.ach || {}, a.ach || {}), stats: (() => { const o = Object.assign({}, b.stats || {}); for (const [k, v] of Object.entries(a.stats || {})) o[k] = Math.max(+v || 0, +o[k] || 0); return o; })() }; }
 const progKey = o => JSON.stringify(PROG.map(k => o[k]));

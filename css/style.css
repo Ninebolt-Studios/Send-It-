@@ -153,3 +153,4 @@ html, body { background: #0e1a30; }
 .dailyrow div.got { background: rgba(106,255,122,.14); color: #6aff7a; } .dailyrow div.now { background: rgba(255,210,63,.2); color: var(--sun); outline: 1px solid var(--sun); }
 body.tut #board, body.tut #prog { display: none; }
 @media (max-width: 700px) { #board { display: none; } #prog { top: calc(max(12px, env(safe-area-inset-top)) + 70px); } }
+.hat.playitem { border-style: dashed; } .hat.playitem small { color: var(--ice); }
