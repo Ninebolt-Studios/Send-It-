@@ -58,6 +58,7 @@ Every trick is named the way you rode it, like *Switch Double Cork 10 Mute*.
 ## Updates
 | Version | What's new |
 |---|---|
+| **v6** | **🎄 Christmas event (Dec 14 – Jan 2):** decorated Christmas trees with twinkling lights, presents and snowmen down every run, and everyone gets a free **🎅 Santa hat** and **Holly skis** that stay yours after Christmas |
 | **v5** | **More cosmetics + playtime rewards.** 5 new skis (Camo, Sunset, Carbon, Candy, Galaxy), 6 new helmets (Bunny, Pirate, Astronaut, Party + playtime ones) and 6 new jacket colours. **⏱ Playtime rewards** unlock free the longer you ride: Frostbite skis (30 min), Halo (1 h), Aurora skis (3 h), Inferno Crown (6 h), Legend skis (10 h), Champion helmet (25 h); your time riding shows in the Locker and saves to your account. **Tougher bots** on every difficulty (Legend bots now throw doubles and big corks). Coins per run reduced so cosmetics take longer to earn |
 | **v4** | **☕ Support button:** a new link in the menu opens the Donate tab on the Ninebolt website. Donating is optional and never unlocks anything: the game stays 100% free |
 | **v3** | **Fixed: riding into mountains.** Some of the giant background mountains were so wide their slopes cut right through the course, so you could ski straight into a mountain face. Every mountain now stays well clear of every course on every mountain and event |
