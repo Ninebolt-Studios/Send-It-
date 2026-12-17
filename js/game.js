@@ -27,6 +27,7 @@ const SKIS = {
   frost: { n: 'Frostbite', c: 0xdff4ff, b: 0x7cc8ff, play: 1800 }, aurora: { n: 'Aurora', c: 0x3affb0, b: 0x7a3aff, glow: true, play: 10800 }, legend: { n: 'Legend', c: 0xffd23f, b: 0xff3a3a, glow: true, metal: true, play: 36000 },
   // 🎄 free during the Christmas event, yours to keep
   holly: { n: 'Holly 🎄', c: 0xd8262e, b: 0x1e8a3a, xmas: true },
+  ny27: { n: '2027 Gold 🎆', c: 0xffc93c, b: 0x15161c, ny: true },
 };
 const HELMS = { basic: { n: 'Classic', i: '⛑️', p: 0 }, beanie: { n: 'Pom beanie', i: '🧶', p: 300 }, chrome: { n: 'Chrome', i: '🪩', p: 900 }, horns: { n: 'Viking', i: '🐂', p: 1500 }, gold: { n: 'Gold', i: '👑', p: 2500 },
   bunny: { n: 'Bunny', i: '🐰', p: 500 }, pirate: { n: 'Pirate', i: '🏴‍☠️', p: 800 }, astro: { n: 'Astronaut', i: '🧑‍🚀', p: 1800 }, party: { n: 'Party', i: '🥳', p: 400 },
@@ -185,6 +186,46 @@ const XM = (() => {
   }
   return { tree, snowman, present, addSnow, tick, lit };
 })();
+// 🎆 New Year event: Dec 31 – Jan 2 (Central). ?ny=1 / ?ny=0 to force.
+const NY = (() => { try { const q = new URLSearchParams(location.search).get('ny'); if (q) return q === '1'; } catch (e) {} const d = new Date(Date.now() - 6 * 3600e3), m = d.getUTCMonth(), day = d.getUTCDate(); return (m === 11 && day === 31) || (m === 0 && day <= 2); })();
+const FW = (() => {
+  const MAX = 1800, rp = new Float32Array(MAX * 3), pos = new Float32Array(MAX * 3), col = new Float32Array(MAX * 3), vel = new Float32Array(MAX * 3), base = new Float32Array(MAX * 3), life = new Float32Array(MAX), life0 = new Float32Array(MAX);
+  for (let i = 0; i < MAX; i++) pos[i * 3 + 1] = -1e5;
+  const PAL = [[1, 0.12, 0.22], [1, 0.72, 0.05], [0.15, 0.65, 1], [0.2, 1, 0.3], [0.75, 0.25, 1], [1, 0.4, 0.05], [1, 0.2, 0.75]];
+  let pts = null, geo = null, head = 0, next = 0.6, R = 60, H = 40, S = 1, rockets = [], el = null, elT = 0, ctx = null;
+  const take = () => { const i = head; head = (head + 1) % MAX; return i; };
+  function spawn(x, y, z, vx, vy, vz, c, l) { const i = take(), j = i * 3; rp[j] = x; rp[j + 1] = y; rp[j + 2] = z; vel[j] = vx; vel[j + 1] = vy; vel[j + 2] = vz; base[j] = c[0]; base[j + 1] = c[1]; base[j + 2] = c[2]; life[i] = life0[i] = l; return i; }
+  function boom(x, y, z) {
+    const c = PAL[Math.random() * PAL.length | 0], c2 = Math.random() < 0.35 ? PAL[Math.random() * PAL.length | 0] : c, n = 60 + (Math.random() * 40 | 0), sp = (9 + Math.random() * 6) * S, ring = Math.random() < 0.25;
+    for (let k = 0; k < n; k++) { let u = Math.random() * 2 - 1, a = Math.random() * 6.283; if (ring) u = (Math.random() - 0.5) * 0.12; const r = Math.sqrt(1 - u * u), s = sp * (ring ? 1 : 0.6 + Math.random() * 0.4); spawn(x, y, z, Math.cos(a) * r * s, u * s, Math.sin(a) * r * s, k % 2 ? c : c2, 1.3 + Math.random() * 0.9); }
+    pop(0.05 + Math.random() * 0.03);
+  }
+  function pop(v) { try { if (!ctx) return; if (ctx.state !== 'running') return; const len = 0.35, b = ctx.createBuffer(1, ctx.sampleRate * len | 0, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4); const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = 'lowpass'; f.frequency.value = 700; g.gain.value = v; s.buffer = b; s.connect(f); f.connect(g); g.connect(ctx.destination); s.start(); } catch (e) {} }
+  const _f = new THREE.Vector3(), _u = new THREE.Vector3(), _r = new THREE.Vector3();
+  function launch(cam) { const d = R * (0.8 + Math.random() * 0.5); let x, y, z; if (cam && cam.isPerspectiveCamera) { cam.getWorldDirection(_f); _u.set(0, 1, 0).applyQuaternion(cam.quaternion); _r.crossVectors(_f, _u).normalize(); const vh = 2 * d * Math.tan(cam.fov * Math.PI / 360), vw = vh * (cam.aspect || 1.6), up = vh * (0.08 + Math.random() * 0.3), sd = vw * (Math.random() - 0.5) * 0.8; x = cam.position.x + _f.x * d + _u.x * up + _r.x * sd; y = cam.position.y + _f.y * d + _u.y * up + _r.y * sd; z = cam.position.z + _f.z * d + _u.z * up + _r.z * sd; } else { const a = Math.random() * 6.283; x = Math.cos(a) * d; z = Math.sin(a) * d; y = H; } const t = 0.9 + Math.random() * 0.2, rise = H * 0.6, vy = rise / t, i = spawn(x, y - rise, z, (Math.random() - 0.5) * 2 * S, vy, (Math.random() - 0.5) * 2 * S, [1, 0.85, 0.6], t + 0.3); rockets.push({ i, t, vy }); }
+  function target() { const d = new Date(Date.now() - 6 * 3600e3), y = d.getUTCFullYear(), ny = d.getUTCMonth() === 11 ? y + 1 : y; return { ny, ms: Date.UTC(ny, 0, 1) + 6 * 3600e3 - Date.now() }; }
+  function label() { if (!el) return; const { ny, ms } = target(); if (ms > 0) { const s = Math.ceil(ms / 1000), d = s / 86400 | 0, h = s % 86400 / 3600 | 0, m = s % 3600 / 60 | 0, ss = s % 60, p = n => String(n).padStart(2, '0'); el.textContent = '🎆 ' + ny + ' in ' + (d ? d + 'd ' : '') + (d || h ? h + 'h ' : '') + p(m) + 'm ' + p(ss) + 's'; el.classList.toggle('nyBig', s <= 60); } else { el.textContent = ms > -600e3 ? '🎉 HAPPY NEW YEAR ' + ny + '! 🎉' : '🎆 Happy New Year ' + ny + '!'; el.classList.toggle('nyBig', ms > -600e3); } }
+  function init(scene, o = {}) {
+    if (pts) return; R = o.r || R; H = o.h || H; S = o.s || S;
+    geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const cv = document.createElement('canvas'); cv.width = cv.height = 32; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 32, 32);
+    const mat = new THREE.PointsMaterial({ size: o.size || 1.2, map: new THREE.CanvasTexture(cv), vertexColors: true, transparent: true, depthWrite: false, fog: false });
+    pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = 5; scene.add(pts);
+    try { const st = document.createElement('style'); st.textContent = '#nyPill{position:fixed;left:50%;top:' + (o.top || 'calc(env(safe-area-inset-top,0px) + 6px)') + ';transform:translateX(-50%);z-index:60;pointer-events:none;padding:4px 12px;border-radius:999px;background:rgba(10,10,20,.62);color:#ffe08a;font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap;box-shadow:0 0 14px rgba(255,200,80,.35);transition:font-size .3s}#nyPill.nyBig{font-size:20px;padding:8px 18px;top:18%;color:#fff;background:rgba(40,20,60,.7);box-shadow:0 0 30px rgba(255,90,200,.6)}'; document.head.appendChild(st); el = document.createElement('div'); el.id = 'nyPill'; document.body.appendChild(el); label(); addEventListener('pointerdown', () => { try { if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (A) ctx = new A(); } if (ctx && ctx.state !== 'running') ctx.resume(); } catch (e) {} }, { passive: true }); } catch (e) {}
+  }
+  function tick(dt, cam) {
+    if (!pts) return; dt = Math.min(dt, 0.05);
+    if ((elT -= dt) <= 0) { elT = 0.25; label(); }
+    const ms = target().ms, fin = ms <= 0 && ms > -600e3 || ms > 0 && ms < 10e3;
+    if ((next -= dt) <= 0) { launch(cam); if (fin || Math.random() < 0.2) launch(cam); next = fin ? 0.15 + Math.random() * 0.2 : 0.5 + Math.random() * 1.1; }
+    for (let k = rockets.length - 1; k >= 0; k--) { const r = rockets[k]; vel[r.i * 3 + 1] = r.vy / Math.pow(0.35, dt) + 5 * S * dt; if ((r.t -= dt) <= 0) { const j = r.i * 3; boom(rp[j], rp[j + 1], rp[j + 2]); life[r.i] = 0; pos[j + 1] = -1e5; rockets.splice(k, 1); } }
+    const g = 5 * S * dt, drag = Math.pow(0.35, dt);
+    for (let i = 0; i < MAX; i++) { const j = i * 3; if (life[i] <= 0) { if (pos[j + 1] > -1e4) pos[j + 1] = -1e5; continue; } life[i] -= dt; vel[j] *= drag; vel[j + 1] = vel[j + 1] * drag - g; vel[j + 2] *= drag; rp[j] += vel[j] * dt; rp[j + 1] += vel[j + 1] * dt; rp[j + 2] += vel[j + 2] * dt; const f = life[i] / life0[i]; if (life[i] <= 0 || f < 0.4 && Math.random() < 0.5) { pos[j + 1] = -1e5; continue; } pos[j] = rp[j]; pos[j + 1] = rp[j + 1]; pos[j + 2] = rp[j + 2]; col[j] = base[j]; col[j + 1] = base[j + 1]; col[j + 2] = base[j + 2]; }
+    geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
+  }
+  return { init, tick, boom, get live() { let n = 0; for (let i = 0; i < MAX; i++) if (life[i] > 0) n++; return n; } };
+})();
+try { window.__fw = FW; } catch (e) {}
 const MAT = {}; const mat = (c, o = {}) => { const k = c + JSON.stringify(o); return MAT[k] || (MAT[k] = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.8, metalness: 0 }, o))); };
 let PARK = null;
 function clearWorld() { for (const o of [...world.children]) { world.remove(o); o.traverse(c => { if (c.geometry) c.geometry.dispose(); }); } }
@@ -738,7 +779,7 @@ function loop() {
   else if (state === 'replay' && RP) stepReplay(dt);
   else if (state === 'menu') { stepDemo(dt); windGain(0); }
   else if (GM && (state === 'results' || state === 'paused')) { if (state === 'results') { syncVis(dt); } windGain(0); }
-  spray.update(dt); sparks.update(dt); stepFlakes(dt); if (XMAS) XM.tick(dt, null); skyDome.position.copy(camera.position); STARS.position.copy(camera.position); CLOUDS.position.set(camera.position.x, 0, camera.position.z);
+  spray.update(dt); sparks.update(dt); stepFlakes(dt); if (XMAS) XM.tick(dt, null); if (NY) FW.tick(dt, camera); skyDome.position.copy(camera.position); STARS.position.copy(camera.position); CLOUDS.position.set(camera.position.x, 0, camera.position.z);
   renderer.render(scene, camera);
 }
 
@@ -907,9 +948,9 @@ function renderMenu() {
   const cl = $('colList'); cl.textContent = ''; COLORS.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw' + (SAVE.color === i ? ' on' : ''); b.style.background = hex(c); b.setAttribute('aria-label', 'Jacket colour ' + (i + 1)); b.onclick = () => { SAVE.color = i; save(); renderMenu(); menuScene(); }; cl.appendChild(b); });
   const shop = (box, list, owned, cur, set) => { box.textContent = ''; for (const [k, d] of Object.entries(list)) { const own = SAVE[owned].includes(k), b = document.createElement('button'); b.type = 'button'; b.className = 'hat' + (SAVE[cur] === k ? ' on' : ''); b.innerHTML = '<i></i><span></span><small></small>';
     if (d.i) b.children[0].textContent = d.i; else { b.children[0].className = 'skichip'; b.children[0].style.background = 'linear-gradient(90deg,' + hex(d.c) + ' 0 70%,' + hex(d.b) + ' 70%)'; if (d.glow) b.children[0].style.boxShadow = '0 0 12px ' + hex(d.c); }
-    b.children[1].textContent = d.n; b.children[2].textContent = own ? (SAVE[cur] === k ? 'Using' : 'Owned') : d.play ? '⏱ ' + playLeft(d.play) : d.xmas ? '🎄 Christmas only' : '◎ ' + d.p.toLocaleString();
+    b.children[1].textContent = d.n; b.children[2].textContent = own ? (SAVE[cur] === k ? 'Using' : 'Owned') : d.play ? '⏱ ' + playLeft(d.play) : d.ny ? '🎆 New Year only' : d.xmas ? '🎄 Christmas only' : '◎ ' + d.p.toLocaleString();
     if (d.play) b.classList.add('playitem');
-    b.onclick = () => { if (!own && d.xmas) { b.children[2].textContent = '🎄 Free Dec 14 – Jan 2'; return; } if (!own && d.play) { b.children[2].textContent = '⏱ Play ' + fmtT(d.play) + ' to unlock'; return; } if (!own) { if (SAVE.coins < d.p) { b.children[2].textContent = 'Need ◎ ' + (d.p - SAVE.coins).toLocaleString(); return; } SAVE.coins -= d.p; SAVE[owned].push(k); tone(880, 0.15, 'triangle', 0.1); setTimeout(() => META.check(), 50); } SAVE[cur] = k; save(); renderMenu(); menuScene(); }; box.appendChild(b); } };
+    b.onclick = () => { if (!own && d.ny) { b.children[2].textContent = '🎆 Free Dec 31 – Jan 2'; return; } if (!own && d.xmas) { b.children[2].textContent = '🎄 Free Dec 14 – Jan 2'; return; } if (!own && d.play) { b.children[2].textContent = '⏱ Play ' + fmtT(d.play) + ' to unlock'; return; } if (!own) { if (SAVE.coins < d.p) { b.children[2].textContent = 'Need ◎ ' + (d.p - SAVE.coins).toLocaleString(); return; } SAVE.coins -= d.p; SAVE[owned].push(k); tone(880, 0.15, 'triangle', 0.1); setTimeout(() => META.check(), 50); } SAVE[cur] = k; save(); renderMenu(); menuScene(); }; box.appendChild(b); } };
   shop($('skiList'), SKIS, 'skis', 'ski'); shop($('helmList'), HELMS, 'helms', 'helm');
   $('playTime').textContent = '⏱ Time riding: ' + fmtT(SAVE.playT || 0) + ' · dashed items unlock free the longer you play';
   if (document.activeElement !== $('nameIn')) $('nameIn').value = SAVE.name || '';
@@ -990,7 +1031,7 @@ setTimeout(() => { try {
 } catch (e) {} }, 0);
 // links like ?join=ABCD (from a friend's Join button in another game) open that room
 setTimeout(() => { try { const j = new URLSearchParams(location.search).get('join'); if (SOC.rooms && j && /^[A-Za-z]{4}$/.test(j)) { history.replaceState(null, '', location.pathname); setTimeout(() => { if (NET.role === 'off') { if ($('codeJoin')) $('codeJoin').value = j.toUpperCase(); joinRoom(j); } }, 1500); } } catch (e) {} }, 0);
-function checkPlaytime() { if (XMAS && !(SAVE.helms.includes('santa') && SAVE.skis.includes('holly'))) { if (!SAVE.helms.includes('santa')) SAVE.helms.push('santa'); if (!SAVE.skis.includes('holly')) SAVE.skis.push('holly'); save(); setTimeout(() => { try { toast('🎄 Merry Christmas! Free Santa hat + Holly skis'); } catch (e) {} }, 600); } let got = null; for (const [list, owned] of [[SKIS, 'skis'], [HELMS, 'helms']]) for (const [k, d] of Object.entries(list)) if (d.play && (SAVE.playT || 0) >= d.play && !SAVE[owned].includes(k)) { SAVE[owned].push(k); got = d; } if (got) { save(); try { toast('⏱ Playtime reward unlocked: ' + got.n + '!'); } catch (e) {} } }
+function checkPlaytime() { if (NY && !SAVE.skis.includes('ny27')) { SAVE.skis.push('ny27'); save(); setTimeout(() => { try { toast('🎆 Happy New Year! Free 2027 Gold skis'); } catch (e) {} }, 1600); } if (XMAS && !(SAVE.helms.includes('santa') && SAVE.skis.includes('holly'))) { if (!SAVE.helms.includes('santa')) SAVE.helms.push('santa'); if (!SAVE.skis.includes('holly')) SAVE.skis.push('holly'); save(); setTimeout(() => { try { toast('🎄 Merry Christmas! Free Santa hat + Holly skis'); } catch (e) {} }, 600); } let got = null; for (const [list, owned] of [[SKIS, 'skis'], [HELMS, 'helms']]) for (const [k, d] of Object.entries(list)) if (d.play && (SAVE.playT || 0) >= d.play && !SAVE[owned].includes(k)) { SAVE[owned].push(k); got = d; } if (got) { save(); try { toast('⏱ Playtime reward unlocked: ' + got.n + '!'); } catch (e) {} } }
 setInterval(() => { if (state === 'play' && GM && !document.hidden) { SAVE.playT = (SAVE.playT || 0) + 5; checkPlaytime(); if (((SAVE.playT / 5) | 0) % 6 === 0) save(); } }, 5000);
 const playCfg = () => ({ mode: SAVE.mode, park: SAVE.park, diff: SAVE.diff });
 $('playBtn').onclick = () => { audio(); startRun(playCfg(), rosterOffline(SAVE.mode), 0); };
@@ -1162,6 +1203,6 @@ window.__nbBusy = () => state === 'play' || state === 'paused' || NET.role !== '
 try { if (sessionStorage.getItem('si-upd')) { sessionStorage.removeItem('si-upd'); setTimeout(() => { try { netMsg('✨ Updated to the newest version!'); } catch (e) {} }, 2600); } } catch (e) {}
 if (isTouch) $('howCtl').textContent = 'Joystick: steer + spin (up = tuck / frontflip, down = brake / backflip, diagonal down = CORK) · Hold JUMP then let go to pop · MUTE / JAPAN to grab · Trick assist finishes your spins (Settings)';
 renderMenu(); fitTouch();
-setTimeout(() => { try { checkPlaytime(); } catch (e) {} menuScene(); loop(); requestAnimationFrame(() => requestAnimationFrame(() => { try { window.__splashReady && window.__splashReady(); } catch (e) {} })); }, 80);
+setTimeout(() => { if (NY) FW.init(scene, { r: 95, h: 55, size: 2.8, s: 1.4 }); try { checkPlaytime(); } catch (e) {} menuScene(); loop(); requestAnimationFrame(() => requestAnimationFrame(() => { try { window.__splashReady && window.__splashReady(); } catch (e) {} })); }, 80);
 window.__si = { scene, renderer, G, ff(sec) { for (let i = 0; i < sec * 120 && GM && state === 'play'; i++) stepGame(1 / 120); }, botThink, get GM() { return GM; }, get C() { return C; }, get state() { return state; }, SAVE, startRun, rosterOffline, stepRider, describe, makeCourse, Hs, NET, hostRoom, joinRoom, T, K, botPlan, get DEMO() { return DEMO; } };
 })();

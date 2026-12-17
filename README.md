@@ -58,6 +58,7 @@ Every trick is named the way you rode it, like *Switch Double Cork 10 Mute*.
 ## Updates
 | Version | What's new |
 |---|---|
+| **v10** | **🎆 New Year event (Dec 31 – Jan 2):** fireworks over every mountain, a live countdown to 2027 at the top of the screen with a fireworks finale at midnight, and everyone gets free **2027 Gold skis** that stay yours forever |
 | **v9** | **New mountain: 🌌 Aurora Peak.** A night run under green and purple northern lights, and the longest line yet: 6 jumps, a triple rail set, a long rail and a box pair |
 | **v8** | Friends hosting a **Boltrush** online race now show a **Join in Boltrush** button |
 | **v7** | **👥 Friends:** add friends by their 6-letter friend code (the same code in every Ninebolt game, including Ashfall), see who's online and what they're playing, and tap **Join** to hop into their room, even if they're in a different Ninebolt game. **💬 Quick chat** in online rooms: tap 💬 during a match (or the buttons in the room lobby) to send preset messages like “GG 🤝”, “Nice! 🔥” or “Rematch? 🔁” to everyone in the room (preset messages only, no typing). |
