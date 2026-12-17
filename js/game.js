@@ -40,6 +40,7 @@ const PARKS = {
   bluebird: { n: 'Bluebird Bowl', d: 'Sunny, friendly jumps', layout: 'easy', skyTop: 0x0b3fa8, skyMid: 0x3d86e6, skyHor: 0xd4e6f8, fog: 0xd8e6f6, sun: 2.7, sunCol: 0xfff3e2, hemi: 0.95, hemiSky: 0xd6e6ff, hemiGnd: 0x6a80b0, exp: 0.95 },
   summit: { n: 'Summit Line', d: 'Big kickers, long rails', layout: 'pro', skyTop: 0x23256a, skyMid: 0x7a5a9a, skyHor: 0xffbe8a, fog: 0xf0d2c0, sun: 2.4, sunCol: 0xffcf9a, hemi: 0.8, hemiSky: 0xffe2cc, hemiGnd: 0x6a6aa0, exp: 0.9, cloud: 0xffd8c0 },
   night: { n: 'Night Lights', d: 'Floodlit park under the stars', layout: 'mixed', skyTop: 0x02040e, skyMid: 0x0a1230, skyHor: 0x1c2a58, fog: 0x0e1630, sun: 0.5, sunCol: 0xa8c0ff, hemi: 0.55, hemiSky: 0x8090c0, hemiGnd: 0x202840, exp: 1.15, night: true },
+  aurora: { n: 'Aurora Peak', d: 'Northern lights, long line, 6 jumps', layout: 'aurora', skyTop: 0x020814, skyMid: 0x0a2a3a, skyHor: 0x1a3a5a, fog: 0x0e2234, sun: 0.6, sunCol: 0xb0ffd8, hemi: 0.62, hemiSky: 0x8affc8, hemiGnd: 0x203048, exp: 1.2, night: true, aurora: true },
 };
 const DIFFS = { easy: { n: 'Chill', d: 'Spins and corks', skill: 0.55 }, normal: { n: 'Pro', d: 'Big corks and flips', skill: 0.82 }, hard: { n: 'Legend', d: 'Doubles, triples, no mercy', skill: 0.98 } };
 const RIVALS = ['Kai', 'Juno', 'Remy', 'Sasha', 'Theo', 'Nova', 'Ezra', 'Lumi', 'Odin', 'Pip', 'Rex', 'Skye', 'Tess', 'Wren'];
@@ -108,6 +109,7 @@ function makeCourse(kind, seed) {
   start();
   if (kind === 'easy') { run(20, BASE, BASE); railSet(12, [[-4.5, 'box'], [4.5, 'rail']]); jump('S'); jump('M'); railSet(16, [[0, 'box']]); jump('M'); jump(pick(['M', 'L'])); end(); }
   else if (kind === 'pro') { run(20, BASE, BASE); railSet(18, [[-5, 'rail'], [5, 'rail']]); jump('M'); jump('L'); railSet(24, [[0, 'rail']]); jump('L'); jump('L'); end(); }
+  else if (kind === 'aurora') { run(20, BASE, BASE); jump('M'); railSet(16, [[-5.5, 'rail'], [0, 'box'], [5.5, 'rail']]); jump('L'); jump('M'); railSet(24, [[0, 'rail']]); jump('L'); jump('L'); railSet(14, [[-4, 'box'], [4, 'box']]); jump('M'); end(); }
   else if (kind === 'mixed') { run(20, BASE, BASE); railSet(14, [[-6, 'box'], [0, 'rail'], [6, 'box']]); jump('S'); jump('M'); railSet(20, [[-4, 'rail'], [4, 'box']]); jump('L'); jump('M'); end(); }
   else if (kind === 'air') { run(16, BASE, -0.5); run(46, -0.5, -0.5); run(10, -0.5, BASE); jump('XL'); end(); }
   else if (kind === 'send') { run(16, BASE, -0.45); run(26, -0.45, -0.45); jump('L'); end(); }
@@ -186,7 +188,12 @@ const XM = (() => {
 const MAT = {}; const mat = (c, o = {}) => { const k = c + JSON.stringify(o); return MAT[k] || (MAT[k] = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.8, metalness: 0 }, o))); };
 let PARK = null;
 function clearWorld() { for (const o of [...world.children]) { world.remove(o); o.traverse(c => { if (c.geometry) c.geometry.dispose(); }); } }
-function skyTexture(P) { return canvasTex(4, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, hex(P.skyTop)); gr.addColorStop(0.45, hex(P.skyMid || P.skyTop)); gr.addColorStop(0.6, hex(P.skyHor)); gr.addColorStop(1, hex(P.skyHor)); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+function skyTexture(P) { return canvasTex(P.aurora ? 1024 : 4, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, hex(P.skyTop)); gr.addColorStop(0.45, hex(P.skyMid || P.skyTop)); gr.addColorStop(0.6, hex(P.skyHor)); gr.addColorStop(1, hex(P.skyHor)); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  if (P.aurora) { g.globalCompositeOperation = 'lighter'; // 🌌 northern lights: soft wavy curtains of green and violet
+    for (let b = 0; b < 5; b++) { const y0 = 70 + b * 28, amp = 20 + b * 6, fq = (2 + b) * Math.PI * 2 / w, ph = b * 1.7, colA = b % 2 ? '120,90,255' : '60,255,160';
+      for (let x = 0; x < w; x += 2) { const y = y0 + Math.sin(x * fq + ph) * amp + Math.sin(x * fq * 2.3 + ph * 2) * amp * 0.4, len = 60 + 40 * Math.sin(x * fq * 0.7 + b), a = 0.18 + 0.14 * Math.sin(x * fq * 3 + b * 3);
+        const cg = g.createLinearGradient(0, y - len, 0, y + 10); cg.addColorStop(0, 'rgba(' + colA + ',0)'); cg.addColorStop(0.75, 'rgba(' + colA + ',' + a.toFixed(3) + ')'); cg.addColorStop(1, 'rgba(' + colA + ',0)'); g.fillStyle = cg; g.fillRect(x, y - len, 2, len + 10); } }
+    g.globalCompositeOperation = 'source-over'; }
 }); }
 const STARS = (() => { const n = 700, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const th = Math.random() * TAU, ph = Math.acos(Math.random() * 0.85 + 0.12); a.set([Math.sin(ph) * Math.cos(th) * 900, Math.cos(ph) * 900, Math.sin(ph) * Math.sin(th) * 900], i * 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.9 })); m.frustumCulled = false; scene.add(m); return m; })();
 const skyDome = new THREE.Mesh(new THREE.SphereGeometry(1000, 32, 20), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false })); scene.add(skyDome);
