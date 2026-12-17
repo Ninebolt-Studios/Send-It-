@@ -34,7 +34,7 @@ const HELMS = { basic: { n: 'Classic', i: '⛑️', p: 0 }, beanie: { n: 'Pom be
   halo: { n: 'Halo', i: '😇', play: 3600 }, flame: { n: 'Inferno Crown', i: '🔥', play: 21600 }, champ: { n: 'Champion', i: '🏆', play: 90000 },
   santa: { n: 'Santa hat', i: '🎅', xmas: true } };
 const MODES = {
-  jam: { n: 'Slopestyle Jam', d: 'You + 5 bots, one run' }, air: { n: 'Big Air', d: '3 hits on a monster jump' },
+  jam: { n: 'Slopestyle Jam', d: 'You + 5 bots, one run' }, air: { n: 'Big Air', d: '3 hits on a monster jump' }, rail: { n: 'Rail Jam', d: 'You + 5 bots · rails & boxes score ×2' },
   send: { n: 'Game of SEND', d: 'Match the bot trick for trick' }, free: { n: 'Free Ride', d: 'Long run, no rules' },
 };
 const PARKS = {
@@ -112,6 +112,7 @@ function makeCourse(kind, seed) {
   else if (kind === 'pro') { run(20, BASE, BASE); railSet(18, [[-5, 'rail'], [5, 'rail']]); jump('M'); jump('L'); railSet(24, [[0, 'rail']]); jump('L'); jump('L'); end(); }
   else if (kind === 'aurora') { run(20, BASE, BASE); jump('M'); railSet(16, [[-5.5, 'rail'], [0, 'box'], [5.5, 'rail']]); jump('L'); jump('M'); railSet(24, [[0, 'rail']]); jump('L'); jump('L'); railSet(14, [[-4, 'box'], [4, 'box']]); jump('M'); end(); }
   else if (kind === 'mixed') { run(20, BASE, BASE); railSet(14, [[-6, 'box'], [0, 'rail'], [6, 'box']]); jump('S'); jump('M'); railSet(20, [[-4, 'rail'], [4, 'box']]); jump('L'); jump('M'); end(); }
+  else if (kind === 'rail') { run(20, BASE, BASE); railSet(14, [[-5, 'box'], [5, 'rail']]); railSet(18, [[0, 'rail']]); railSet(14, [[-5.5, 'rail'], [0, 'box'], [5.5, 'rail']]); jump('S'); railSet(24, [[-4, 'rail'], [4, 'rail']]); railSet(14, [[0, 'box']]); railSet(20, [[-5, 'rail'], [5, 'box']]); jump('S'); railSet(28, [[0, 'rail']]); railSet(16, [[-4.5, 'box'], [4.5, 'box']]); end(); }
   else if (kind === 'air') { run(16, BASE, -0.5); run(46, -0.5, -0.5); run(10, -0.5, BASE); jump('XL'); end(); }
   else if (kind === 'send') { run(16, BASE, -0.45); run(26, -0.45, -0.45); jump('L'); end(); }
   else if (kind === 'tut') { run(150, -0.12, -0.12); run(10, -0.12, BASE); jump('S'); run(10, BASE, BASE); jump('S'); run(10, BASE, BASE); jump('M'); railSet(14, [[0, 'box']]); jump('M'); end(); }
@@ -529,7 +530,7 @@ function addTrick(r, t) {
   r.recent.push(t.base); if (r.recent.length > 4) r.recent.shift();
   if (r.t - r.lineT < 4.5 && r.line > 0) r.line++; else r.line = 1; r.lineT = r.t;
   const lm = Math.min(2, 1 + 0.2 * (r.line - 1));
-  t.raw = t.pts; t.pts = Math.round(t.pts * mult * lm); t.rep = rep; t.lm = lm; r.score += t.pts; r.tricks.push(t); r.lastTrick = t; r.hit = t;
+  t.raw = t.pts; t.pts = Math.round(t.pts * mult * lm * (GM && GM.cfg.mode === 'rail' && t.rail ? 2 : 1)); t.rep = rep; t.lm = lm; r.score += t.pts; r.tricks.push(t); r.lastTrick = t; r.hit = t;
   if (r.isMe) { showTrick(t); onMyTrick(t); if (r.frames) t.f1 = r.frames.length; }
   onAttempt(r, t);
 }
@@ -575,17 +576,17 @@ function botThink(r, dt) {
 let state = 'menu', GM = null, last = performance.now();
 function rosterOffline(mode) {
   const names = RIVALS.slice().sort(() => Math.random() - 0.5), me = { name: SAVE.name || 'You', color: COLORS[SAVE.color], ski: SAVE.ski, helm: SAVE.helm };
-  const nb = mode === 'jam' ? 5 : mode === 'air' ? 3 : mode === 'send' ? 1 : 0;
+  const nb = mode === 'jam' || mode === 'rail' ? 5 : mode === 'air' ? 3 : mode === 'send' ? 1 : 0;
   return [me, ...Array.from({ length: nb }, (_, i) => ({ name: names[i], color: COLORS[(SAVE.color + 2 + i * 3) % COLORS.length], ski: Object.keys(SKIS)[(i * 2 + 1) % 6], helm: Object.keys(HELMS)[i % 5], bot: true }))];
 }
 function startRun(cfg, roster, meIdx) {
   audio(); hideAllOv(); clearRiders(); camera.clearViewOffset();
-  const kind = cfg.mode === 'air' ? 'air' : cfg.mode === 'send' ? 'send' : cfg.mode === 'free' ? 'free' : cfg.mode === 'tut' ? 'tut' : PARKS[cfg.park].layout;
+  const kind = cfg.mode === 'rail' ? 'rail' : cfg.mode === 'air' ? 'air' : cfg.mode === 'send' ? 'send' : cfg.mode === 'free' ? 'free' : cfg.mode === 'tut' ? 'tut' : PARKS[cfg.park].layout;
   const course = makeCourse(kind, cfg.seed || (Math.random() * 1e9 | 0)); buildWorld(cfg.park, course);
   GM = { cfg, t: 0, phase: 'count', count: 3.2, riders: [], me: meIdx, ended: false, send: null, tut: cfg.mode === 'tut' ? { step: 0, prog: 0 } : null, evq: [] };
   roster.forEach((o, i) => { const r = newRider({ id: i, name: o.name, color: o.color, ski: o.ski, helm: o.helm, pid: o.pid, isBot: !!o.bot, remote: !!o.remote, isMe: i === meIdx, lane: [0, -6, 6, -3, 3, -9, 9, -1.5][i % 8] });
     if (o.bot) r.bot = { skill: clamp(DIFFS[cfg.diff || 'normal'].skill + (Math.random() - 0.5) * 0.12, 0.1, 1), lane: r.lane, rails: {}, plan: null };
-    resetRider(r, 2 - (i % 3) * 0.8); r.x = r.lane; r.frames = r.isMe ? [] : null; if (o.bot && cfg.mode === 'jam' && NET.role === 'off') r.headStart = 4 + (roster.length - 1 - i) * 3.2; r.vis = makeRider(o); world.add(r.vis.g); GM.riders.push(r); });
+    resetRider(r, 2 - (i % 3) * 0.8); r.x = r.lane; r.frames = r.isMe ? [] : null; if (o.bot && (cfg.mode === 'jam' || cfg.mode === 'rail') && NET.role === 'off') r.headStart = 4 + (roster.length - 1 - i) * 3.2; r.vis = makeRider(o); world.add(r.vis.g); GM.riders.push(r); });
   for (const r of GM.riders) if (r.headStart) { const sv = C; for (let t = 0; t < r.headStart; t += 1 / 60) { botThink(r, 1 / 60); stepRider(r, 1 / 60); } }
   if (cfg.mode === 'send') { GM.send = { turn: 0, setter: 0, setTrick: null, letters: [0, 0], active: 0, phase: 'set', log: [] }; for (const r of GM.riders) r.vis.g.visible = r.id === 0; sendMsg(); }
   state = 'play'; $('menu').classList.add('hide'); $('hud').classList.remove('hide'); $('touch').classList.toggle('hide', !isTouch);
@@ -649,7 +650,7 @@ function awardRun(res) {
 }
 function showResults(res) {
   state = 'results'; exitLock(); const me = GM.riders[GM.me], mode = GM.cfg.mode;
-  $('resTitle').textContent = mode === 'free' ? 'Run complete' : GM.place === 1 && res.length > 1 ? '🏆 You won the ' + (mode === 'air' ? 'Big Air' : 'jam') + '!' : 'Results';
+  $('resTitle').textContent = mode === 'free' ? 'Run complete' : GM.place === 1 && res.length > 1 ? '🏆 You won the ' + (mode === 'air' ? 'Big Air' : mode === 'rail' ? 'Rail Jam' : 'jam') + '!' : 'Results';
   const l = $('resList'); l.textContent = ''; res.forEach((x, i) => { const d = document.createElement('div'); d.className = x.me ? 'me' : ''; d.innerHTML = '<b></b><i></i><span></span><span></span><span></span>'; d.children[0].textContent = (i + 1) + '.'; d.children[1].style.background = hex(x.color); d.children[2].textContent = x.name; d.children[3].textContent = fmt(x.score); d.children[4].textContent = x.big ? x.big.name : ''; l.appendChild(d); });
   $('resInfo').textContent = '+◎ ' + GM.coins + (mode === 'air' ? ' · Big Air score = your best 2 hits' : '') + (me.score >= SAVE.best && me.score > 0 ? ' · 🎉 New personal best!' : '');
   const tl = $('resTricks'); tl.textContent = ''; const list = me.tricks.slice().sort((a, b) => b.pts - a.pts).slice(0, 6);
@@ -912,7 +913,7 @@ function clientData(d) {
 function startOnline() {
   if (NET.role !== 'host') return; const roster = NET.members.slice(0, MAXP).map(m => ({ name: m.name, color: m.color, ski: m.ski, helm: m.helm, pid: m.pid })), names = RIVALS.slice().sort(() => Math.random() - 0.5);
   for (let i = 0; i < NET.cfg.bots; i++) roster.push({ name: names[i] + ' 🤖', color: COLORS[(i * 3 + 2) % COLORS.length], ski: Object.keys(SKIS)[i % 6], helm: 'basic', bot: true });
-  const cfg = { mode: 'jam', park: NET.cfg.park, diff: NET.cfg.diff, seed: Math.random() * 1e9 | 0 };
+  const cfg = { mode: NET.cfg.mode === 'rail' ? 'rail' : 'jam', park: NET.cfg.park, diff: NET.cfg.diff, seed: Math.random() * 1e9 | 0 };
   netSend({ t: 'start', cfg, roster: roster.map(x => ({ name: x.name, color: x.color, ski: x.ski, helm: x.helm, pid: x.pid || null })) });
   startRun(cfg, roster.map(x => Object.assign({}, x, { remote: !!x.pid && x.pid !== 'host' })), 0);
 }
@@ -927,9 +928,9 @@ function openLobby() { $('lobbyOv').classList.remove('hide'); renderLobby(); } t
 function renderLobby() {
   if (NET.role === 'off') return; const host = NET.role === 'host';
   $('lobTitle').textContent = host ? 'Your jam' : 'Jam'; $('lobCode').textContent = NET.code; $('lobHost').classList.toggle('hide', !host); $('lobWait').classList.toggle('hide', host);
-  $('lobInfo').textContent = NET.members.length + ' / ' + MAXP + ' riders · everyone drops into the same slopestyle course';
+  $('lobInfo').textContent = NET.members.length + ' / ' + MAXP + ' riders · everyone drops into the same ' + (NET.cfg.mode === 'rail' ? 'Rail Jam' : 'slopestyle') + ' course';
   const l = $('lobList'); l.textContent = ''; for (const m of NET.members) { const d = document.createElement('div'); d.innerHTML = '<i></i><span></span>'; d.children[0].style.background = hex(m.color); d.children[1].textContent = m.name + (m.pid === 'host' ? ' 👑' : '') + (m.pid === NET.myPid ? ' (you)' : ''); l.appendChild(d); }
-  if (host) { chips($('lobMode'), [['jam', 'Slopestyle']], 'jam', () => {}); chips($('lobPark'), Object.entries(PARKS).map(([k, v]) => [k, v.n]), NET.cfg.park, v => { NET.cfg.park = v; lobbyBroadcast(); renderLobby(); }); chips($('lobBots'), [[0, 'None'], [2, '2'], [4, '4']], NET.cfg.bots, v => { NET.cfg.bots = v; lobbyBroadcast(); renderLobby(); }); }
+  if (host) { chips($('lobMode'), [['jam', 'Slopestyle'], ['rail', 'Rail Jam']], NET.cfg.mode === 'rail' ? 'rail' : 'jam', v => { NET.cfg.mode = v; lobbyBroadcast(); renderLobby(); }); chips($('lobPark'), Object.entries(PARKS).map(([k, v]) => [k, v.n]), NET.cfg.park, v => { NET.cfg.park = v; lobbyBroadcast(); renderLobby(); }); chips($('lobBots'), [[0, 'None'], [2, '2'], [4, '4']], NET.cfg.bots, v => { NET.cfg.bots = v; lobbyBroadcast(); renderLobby(); }); }
 }
 function chips(box, opts, cur, on) { box.textContent = ''; for (const [v, n] of opts) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (cur === v ? ' on' : ''); b.textContent = n; b.style.padding = '7px 11px'; b.style.fontSize = '13px'; b.onclick = () => on(v); box.appendChild(b); } }
 

@@ -58,6 +58,7 @@ Every trick is named the way you rode it, like *Switch Double Cork 10 Mute*.
 ## Updates
 | Version | What's new |
 |---|---|
+| **v11** | **🛤️ New event: Rail Jam.** A whole course of rails and boxes (14 features, only 2 small kickers) where every rail and box trick scores **double**. You + 5 bots, and you can pick it for online rooms too |
 | **v10** | **🎆 New Year event (Dec 31 – Jan 2):** fireworks over every mountain, a live countdown to 2027 at the top of the screen with a fireworks finale at midnight, and everyone gets free **2027 Gold skis** that stay yours forever |
 | **v9** | **New mountain: 🌌 Aurora Peak.** A night run under green and purple northern lights, and the longest line yet: 6 jumps, a triple rail set, a long rail and a box pair |
 | **v8** | Friends hosting a **Boltrush** online race now show a **Join in Boltrush** button |
